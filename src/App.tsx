@@ -3,6 +3,7 @@ import { useState } from 'react'
 import MainLayout from './components/layout/MainLayout'
 import BoardSummary from './components/kanban/BoardSummary'
 import KanbanBoard from './components/kanban/KanbanBoard'
+import TaskForm from './components/tasks/TaskForm'
 import { useTasks } from './hooks/useTasks'
 import type { Task } from './types/task'
 
@@ -10,9 +11,9 @@ function App() {
   const [darkMode, setDarkMode] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeView, setActiveView] = useState<'board' | 'calendar'>('board')
-  const [showAddMessage, setShowAddMessage] = useState(false)
+  const [showTaskForm, setShowTaskForm] = useState(false)
 
-  const { tasks, deleteTask } = useTasks()
+  const { tasks, addTask, deleteTask } = useTasks()
 
   function handleEdit(task: Task) {
     console.log('Tâche à modifier :', task)
@@ -23,7 +24,7 @@ function App() {
   )
 
   const completedCount = tasks.filter(
-    (task: Task) => task.status === 'done'
+    (task) => task.status === 'done'
   ).length
 
   const overdueCount = tasks.filter(
@@ -40,6 +41,11 @@ function App() {
       task.status !== 'done'
   ).length
 
+  function handleAddTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) {
+    addTask(taskData)
+    setShowTaskForm(false)
+  }
+
   return (
     <div className={darkMode ? 'dark' : ''}>
       <MainLayout
@@ -47,7 +53,7 @@ function App() {
         onToggleTheme={() => setDarkMode(!darkMode)}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        onAddTask={() => setShowAddMessage(true)}
+        onAddTask={() => setShowTaskForm(true)}
         activeView={activeView}
         onViewChange={setActiveView}
       >
@@ -57,6 +63,15 @@ function App() {
           completedCount={completedCount}
           totalCount={tasks.length}
         />
+
+        {showTaskForm && (
+          <div className="mb-6 mt-6">
+            <TaskForm
+              onSubmit={handleAddTask}
+              onCancel={() => setShowTaskForm(false)}
+            />
+          </div>
+        )}
 
         {activeView === 'board' && (
           <div className="mt-6">
@@ -77,12 +92,6 @@ function App() {
               La vue calendrier sera développée prochainement.
             </p>
           </section>
-        )}
-
-        {showAddMessage && (
-          <p className="mt-4 text-sm text-[var(--primary)]">
-            Le formulaire d'ajout sera bientôt disponible.
-          </p>
         )}
       </MainLayout>
     </div>
