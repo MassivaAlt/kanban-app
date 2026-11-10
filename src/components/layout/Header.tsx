@@ -2,7 +2,7 @@
 import { Search, LayoutGrid, CalendarDays, Plus } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 
-type HeaderProps = {
+export type HeaderProps = {
   darkMode: boolean
   onToggleTheme: () => void
   searchTerm: string
