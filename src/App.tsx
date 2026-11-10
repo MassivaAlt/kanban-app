@@ -7,6 +7,13 @@ import TaskForm from './components/tasks/TaskForm'
 import { useTasks } from './hooks/useTasks'
 import type { Task } from './types/task'
 
+import {
+  getCompletedCount,
+  getOverdueCount,
+  getUpcomingCount,
+  filterTasks,
+} from './utils/taskHelpers'
+
 function App() {
   const [darkMode, setDarkMode] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -15,33 +22,19 @@ function App() {
 
   const { tasks, addTask, deleteTask } = useTasks()
 
+  const filteredTasks = filterTasks(tasks, searchTerm)
+
+  const completedCount = getCompletedCount(tasks)
+  const overdueCount = getOverdueCount(tasks)
+  const upcomingCount = getUpcomingCount(tasks)
+
   function handleEdit(task: Task) {
     console.log('Tâche à modifier :', task)
   }
 
-  const filteredTasks = tasks.filter((task) =>
-    task.title.toLowerCase().includes(searchTerm.toLowerCase())
-  )
-
-  const completedCount = tasks.filter(
-    (task) => task.status === 'done'
-  ).length
-
-  const overdueCount = tasks.filter(
-    (task) =>
-      task.dueDate &&
-      task.dueDate < new Date().toISOString().split('T')[0] &&
-      task.status !== 'done'
-  ).length
-
-  const upcomingCount = tasks.filter(
-    (task) =>
-      task.dueDate &&
-      task.dueDate >= new Date().toISOString().split('T')[0] &&
-      task.status !== 'done'
-  ).length
-
-  function handleAddTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) {
+  function handleAddTask(
+    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+  ) {
     addTask(taskData)
     setShowTaskForm(false)
   }
@@ -88,6 +81,7 @@ function App() {
             <h2 className="text-xl font-semibold">
               Vue Calendrier
             </h2>
+
             <p className="mt-2 text-sm text-[var(--text-muted)]">
               La vue calendrier sera développée prochainement.
             </p>
