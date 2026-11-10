@@ -5,6 +5,7 @@ import BoardSummary from './components/kanban/BoardSummary'
 import KanbanBoard from './components/kanban/KanbanBoard'
 import TaskForm from './components/tasks/TaskForm'
 import { useTasks } from './hooks/useTasks'
+import { useTheme } from './hooks/useTheme'
 import type { Task } from './types/task'
 
 import {
@@ -15,11 +16,11 @@ import {
 } from './utils/taskHelpers'
 
 function App() {
-  const [darkMode, setDarkMode] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeView, setActiveView] = useState<'board' | 'calendar'>('board')
   const [showTaskForm, setShowTaskForm] = useState(false)
 
+  const { darkMode, toggleTheme } = useTheme()
   const { tasks, addTask, deleteTask } = useTasks()
 
   const filteredTasks = filterTasks(tasks, searchTerm)
@@ -43,7 +44,7 @@ function App() {
     <div className={darkMode ? 'dark' : ''}>
       <MainLayout
         darkMode={darkMode}
-        onToggleTheme={() => setDarkMode(!darkMode)}
+        onToggleTheme={toggleTheme}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onAddTask={() => setShowTaskForm(true)}
