@@ -11,4 +11,6 @@ export interface Task {
   dueDate?: string
   createdAt: string
   updatedAt: string
+  startTime?: string
+  endTime?: string
 }

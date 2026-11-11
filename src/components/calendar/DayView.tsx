@@ -1,8 +1,9 @@
 
+import { useState } from 'react'
 import type { Task } from '../../types/task'
 import { getTasksForDate } from '../../utils/calendarHelpers'
-import TaskCalendarCard from './TaskCalendarCard'
 
+import DaySchedule from './DaySchedule'
 type DayViewProps = {
   currentDate: Date
   tasks: Task[]
@@ -11,6 +12,13 @@ type DayViewProps = {
 function DayView({ currentDate, tasks }: DayViewProps) {
   const dayTasks = getTasksForDate(tasks, currentDate)
 
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
+    dayTasks[0]?.id ?? null
+  )
+
+  const selectedTask =
+    dayTasks.find((task) => task.id === selectedTaskId) ?? dayTasks[0]
+
   const dateTitle = currentDate.toLocaleDateString('fr-FR', {
     weekday: 'long',
     day: 'numeric',
@@ -18,28 +26,127 @@ function DayView({ currentDate, tasks }: DayViewProps) {
     year: 'numeric',
   })
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
-        <div>
-          <h3 className="text-lg font-semibold capitalize text-[var(--text)]">
-            {dateTitle}
-          </h3>
+  function getStatusLabel(status: Task['status']) {
+    if (status === 'todo') return 'À faire'
+    if (status === 'in-progress') return 'En cours'
+    return 'Terminé'
+  }
 
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            {dayTasks.length} tâche(s) prévue(s)
-          </p>
-        </div>
+  function getPriorityLabel(priority: Task['priority']) {
+    if (priority === 'high') return 'Haute'
+    if (priority === 'medium') return 'Normale'
+    return 'Basse'
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="border-b border-[var(--border)] pb-4">
+        <h3 className="text-lg font-semibold capitalize text-[var(--text)]">
+          {dateTitle}
+        </h3>
+
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
+          {dayTasks.length} tâche(s) prévue(s)
+        </p>
       </div>
 
       {dayTasks.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          {dayTasks.map((task) => (
-            <TaskCalendarCard
-              key={task.id}
-              task={task}
-            />
-          ))}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="flex flex-col gap-3">
+            <h4 className="font-semibold text-[var(--text)]">
+              Tâches de la journée
+            </h4>
+            <DaySchedule tasks={dayTasks} />
+
+            {dayTasks.map((task) => (
+              <button
+                key={task.id}
+                type="button"
+                onClick={() => setSelectedTaskId(task.id)}
+                className={`rounded-xl border p-4 text-left transition-colors ${
+                  selectedTask?.id === task.id
+                    ? 'border-[var(--primary)] bg-[var(--surface-hover)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
+                }`}
+              >
+                <p className="font-medium text-[var(--text)]">
+                  {task.title}
+                </p>
+
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
+                  {task.category}
+                </p>
+
+                <span className="mt-3 inline-block text-xs text-[var(--primary)]">
+                  {getStatusLabel(task.status)}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <h4 className="mb-4 font-semibold text-[var(--text)]">
+              Détails de la tâche
+            </h4>
+
+            {selectedTask && (
+              <div className="flex flex-col gap-4">
+                <div>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Titre
+                  </p>
+                  <p className="mt-1 font-medium text-[var(--text)]">
+                    {selectedTask.title}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Description
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text)]">
+                    {selectedTask.description || 'Aucune description'}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Catégorie
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text)]">
+                    {selectedTask.category}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Statut
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text)]">
+                    {getStatusLabel(selectedTask.status)}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Priorité
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text)]">
+                    {getPriorityLabel(selectedTask.priority)}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Date limite
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text)]">
+                    {selectedTask.dueDate || 'Non définie'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-[var(--border)] px-4 py-12 text-center">

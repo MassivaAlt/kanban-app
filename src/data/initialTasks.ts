@@ -9,7 +9,9 @@ export const initialTasks: Task[] = [
         category: 'Work',
         dueDate: '2024-07-15',
         createdAt: '2024-06-01T10:00:00Z',
-        updatedAt: '2024-06-10T12:00:00Z'   
+        updatedAt: '2024-06-10T12:00:00Z',
+        startTime: '2024-06-10T09:00:00Z',
+        endTime: '2024-06-10T11:00:00Z'
     },
     {
         id: '2',
@@ -18,9 +20,11 @@ export const initialTasks: Task[] = [
         status: 'todo',
         priority: 'medium',
         category: 'Personal',
-        dueDate: '2024-06-20',
-        createdAt: '2024-06-05T09:30:00Z',
-        updatedAt: '2024-06-05T09:30:00Z'
+        dueDate: '2026-11-11',
+        createdAt: '2024-06-01T12:00:00Z',
+        updatedAt: '2024-06-01T12:00:00Z',
+        startTime: '2024-06-01T15:00:00Z',
+        endTime: '2024-06-01T16:00:00Z'
     },
 
     { 
@@ -33,7 +37,9 @@ export const initialTasks: Task[] = [
         category: 'Personal Development',
         dueDate: '2024-06-15',
         createdAt: '2024-06-01T14:00:00Z',
-        updatedAt: '2024-06-15T16:00:00Z'
+        updatedAt: '2024-06-15T16:00:00Z',
+        startTime: '2024-06-15T14:00:00Z',
+        endTime: '2024-06-15T16:00:00Z'
 
     },
 ]
