@@ -1,12 +1,13 @@
 
 import type { Task } from '../../types/task'
-import { isTaskOverdue } from '../../utils/calendarHelpers'
+import { getDateKey, isTaskOverdue } from '../../utils/calendarHelpers'
 
 type CalendarDayCellProps = {
   date: Date
   currentMonth: number
   tasks: Task[]
   today: string
+  onClick: (date: Date) => void
 }
 
 function CalendarDayCell({
@@ -14,12 +15,9 @@ function CalendarDayCell({
   currentMonth,
   tasks,
   today,
+  onClick,
 }: CalendarDayCellProps) {
-  const dateKey = [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
+  const dateKey = getDateKey(date)
 
   const isToday = dateKey === today
   const isCurrentMonth = date.getMonth() === currentMonth
@@ -33,9 +31,12 @@ function CalendarDayCell({
   }
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={() => onClick(date)}
       className={`
-        flex min-h-28 flex-col rounded-xl border p-2
+        flex min-h-28 flex-col rounded-xl border p-2 text-left
+        transition-colors hover:bg-[var(--surface-hover)]
         ${isCurrentMonth
           ? 'border-[var(--border)]'
           : 'border-[var(--border)] opacity-40'}
@@ -70,7 +71,7 @@ function CalendarDayCell({
           </span>
         )}
       </div>
-    </div>
+    </button>
   )
 }
 

@@ -11,9 +11,14 @@ import CalendarWeekdays from './CalendarWeekdays'
 type MonthViewProps = {
   currentDate: Date
   tasks: Task[]
+  onSelectDate: (date: Date) => void
 }
 
-function MonthView({ currentDate, tasks }: MonthViewProps) {
+function MonthView({
+  currentDate,
+  tasks,
+  onSelectDate,
+}: MonthViewProps) {
   const calendarDays = getMonthCalendarDays(currentDate)
   const today = getDateKey(new Date())
 
@@ -29,9 +34,11 @@ function MonthView({ currentDate, tasks }: MonthViewProps) {
             currentMonth={currentDate.getMonth()}
             tasks={getTasksForDate(tasks, date)}
             today={today}
+            onClick={onSelectDate}
           />
         ))}
       </div>
+      
     </div>
   )
 }

@@ -4,17 +4,20 @@ import {
   getDateKey,
   getWeekDays,
   getTasksForDate,
-} from './../../utils/calendarHelpers'
-
-
+} from '../../utils/calendarHelpers'
 import TaskCalendarCard from './TaskCalendarCard'
 
 type WeekViewProps = {
   currentDate: Date
   tasks: Task[]
+  onSelectDate: (date: Date) => void
 }
 
-function WeekView({ currentDate, tasks }: WeekViewProps) {
+function WeekView({
+  currentDate,
+  tasks,
+  onSelectDate,
+}: WeekViewProps) {
   const weekDays = getWeekDays(currentDate)
   const today = getDateKey(new Date())
 
@@ -22,10 +25,12 @@ function WeekView({ currentDate, tasks }: WeekViewProps) {
     <div className="grid grid-cols-1 gap-3 md:grid-cols-7">
       {weekDays.map((date) => {
         const dayTasks = getTasksForDate(tasks, date)
+        const dateKey = getDateKey(date)
+        const isToday = dateKey === today
 
         return (
           <div
-            key={getDateKey(date)}
+            key={dateKey}
             className="min-h-64 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"
           >
             <div className="mb-3 border-b border-[var(--border)] pb-3 text-center">
@@ -35,13 +40,17 @@ function WeekView({ currentDate, tasks }: WeekViewProps) {
                 })}
               </p>
 
-              <p className={`mt-1 text-lg font-semibold ${
-                getDateKey(date) === today
-                  ? 'text-[var(--primary)]'
-                  : 'text-[var(--text)]'
-              }`}>
+              <button
+                type="button"
+                onClick={() => onSelectDate(date)}
+                className={`mt-1 flex h-9 w-9 mx-auto items-center justify-center rounded-full text-lg font-semibold hover:bg-[var(--surface-hover)] ${
+                  isToday
+                    ? 'bg-[var(--primary)] text-white'
+                    : 'text-[var(--text)]'
+                }`}
+              >
                 {date.getDate()}
-              </p>
+              </button>
             </div>
 
             <div className="flex flex-col gap-2">

@@ -9,6 +9,9 @@ import CalendarToolbar, {
 import CalendarLegend from '../components/calendar/CalendarLegend'
 import MonthView from '../components/calendar/MonthView'
 import WeekView from '../components/calendar/WeekView'
+import DayView from '../components/calendar/DayView'
+
+import { getWeekDays } from '../utils/calendarHelpers'
 
 type CalendarPageProps = {
   tasks: Task[]
@@ -18,10 +21,40 @@ function CalendarPage({ tasks }: CalendarPageProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeView, setActiveView] = useState<CalendarView>('month')
 
-  const title = currentDate.toLocaleDateString('fr-FR', {
-    month: 'long',
-    year: 'numeric',
-  })
+  function getCalendarTitle() {
+    if (activeView === 'month') {
+      return currentDate.toLocaleDateString('fr-FR', {
+        month: 'long',
+        year: 'numeric',
+      })
+    }
+
+    if (activeView === 'day') {
+      return currentDate.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    }
+
+    const weekDays = getWeekDays(currentDate)
+    const firstDay = weekDays[0]
+    const lastDay = weekDays[6]
+
+    const firstDate = firstDay.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short',
+    })
+
+    const lastDate = lastDay.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+
+    return `Du ${firstDate} au ${lastDate}`
+  }
 
   function changePeriod(direction: number) {
     setCurrentDate((date) => {
@@ -49,11 +82,16 @@ function CalendarPage({ tasks }: CalendarPageProps) {
     setCurrentDate(new Date())
   }
 
+  function selectDay(date: Date) {
+  setCurrentDate(date)
+  setActiveView('day')
+}
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <CalendarHeader
-          title={title}
+          title={getCalendarTitle()}
           onPrevious={() => changePeriod(-1)}
           onNext={() => changePeriod(1)}
           onToday={goToToday}
@@ -73,6 +111,7 @@ function CalendarPage({ tasks }: CalendarPageProps) {
             <MonthView
               currentDate={currentDate}
               tasks={tasks}
+              onSelectDate={selectDay}
             />
           )}
 
@@ -80,13 +119,16 @@ function CalendarPage({ tasks }: CalendarPageProps) {
             <WeekView
               currentDate={currentDate}
               tasks={tasks}
+              onSelectDate={selectDay}
+              
             />
           )}
 
           {activeView === 'day' && (
-            <p className="py-10 text-center text-sm text-[var(--text-muted)]">
-              La vue jour sera bientôt disponible.
-            </p>
+            <DayView
+              currentDate={currentDate}
+              tasks={tasks}
+            />
           )}
         </div>
       </div>
