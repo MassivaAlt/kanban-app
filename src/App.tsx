@@ -5,7 +5,7 @@ import BoardPage from './pages/BoardPage'
 import { useTheme } from './hooks/useTheme'
 import { useTasks } from './hooks/useTasks'
 import type { Task } from './types/task'
-
+import CalendarPage from './pages/CalendarPage'
 function App() {
   const [searchTerm, setSearchTerm] = useState('')
   const [activeView, setActiveView] = useState<'board' | 'calendar'>('board')
@@ -41,18 +41,9 @@ function App() {
             onCloseTaskForm={() => setShowTaskForm(false)}
           />
         )}
-
-        {activeView === 'calendar' && (
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-            <h2 className="text-xl font-semibold">
-              Vue Calendrier
-            </h2>
-
-            <p className="mt-2 text-sm text-[var(--text-muted)]">
-              La vue calendrier sera développée prochainement.
-            </p>
-          </section>
-        )}
+{activeView === 'calendar' && (
+  <CalendarPage />
+)}
       </MainLayout>
     </div>
   )
