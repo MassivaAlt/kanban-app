@@ -42,7 +42,7 @@ function App() {
           />
         )}
 {activeView === 'calendar' && (
-  <CalendarPage />
+  <CalendarPage tasks={tasks} />
 )}
       </MainLayout>
     </div>
