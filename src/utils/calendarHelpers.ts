@@ -1,6 +1,11 @@
 
 import type { Task } from '../types/task'
 
+
+
+export const START_HOUR = 8
+export const END_HOUR = 20
+export const HOUR_HEIGHT = 64
 // Convertir une date en format YYYY-MM-DD
 export function getDateKey(date: Date): string {
   const year = date.getFullYear()
@@ -67,4 +72,85 @@ export function isTaskOverdue(task: Task): boolean {
   const today = getDateKey(new Date())
 
   return task.dueDate < today
+}
+
+
+// Convertir une heure HH:mm en nombre de minutes
+export function timeToMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+// Préparer les tâches qui doivent apparaître dans le planning
+export function getScheduledTasks(tasks: Task[]) {
+  return tasks
+    .filter((task) => {
+      if (!task.startTime) return false
+
+      const start = timeToMinutes(task.startTime)
+
+      return start >= START_HOUR * 60 && start < END_HOUR * 60
+    })
+    .map((task) => {
+      const start = timeToMinutes(task.startTime!)
+      const end = task.endTime
+        ? timeToMinutes(task.endTime)
+        : start + 60
+
+      return {
+        task,
+        start,
+        end: Math.max(start + 30, end),
+      }
+    })
+    .sort((a, b) => a.start - b.start)
+}
+
+// Positionner les tâches sans les superposer lorsqu'elles se chevauchent
+export function positionScheduledTasks(tasks: ReturnType<typeof getScheduledTasks>) {
+  const laneEnds: number[] = []
+
+  const positionedTasks = tasks.map((item) => {
+    let lane = laneEnds.findIndex((end) => end <= item.start)
+
+    if (lane === -1) {
+      lane = laneEnds.length
+    }
+
+    laneEnds[lane] = item.end
+
+    return {
+      ...item,
+      lane,
+    }
+  })
+
+  return {
+    tasks: positionedTasks,
+    laneCount: Math.max(1, laneEnds.length),
+  }
+}
+
+// Calculer la position verticale d'une tâche
+export function getTaskSchedulePosition(start: number, end: number) {
+  const top =
+    ((start - START_HOUR * 60) / 60) * HOUR_HEIGHT
+
+  const height = Math.max(
+    32,
+    ((Math.min(end, END_HOUR * 60) - start) / 60) * HOUR_HEIGHT
+  )
+
+  return { top, height }
+}
+
+// Récupérer les tâches qui ne peuvent pas être placées dans le planning
+export function getUnplannedTasks(tasks: Task[]): Task[] {
+  return tasks.filter((task) => {
+    if (!task.startTime) return true
+
+    const start = timeToMinutes(task.startTime)
+
+    return start < START_HOUR * 60 || start >= END_HOUR * 60
+  })
 }

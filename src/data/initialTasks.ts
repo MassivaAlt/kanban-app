@@ -23,8 +23,8 @@ export const initialTasks: Task[] = [
         dueDate: '2026-11-11',
         createdAt: '2024-06-01T12:00:00Z',
         updatedAt: '2024-06-01T12:00:00Z',
-        startTime: '2024-06-01T15:00:00Z',
-        endTime: '2024-06-01T16:00:00Z'
+        startTime: '2026-11-11T14:00:00Z',
+        endTime: '2026-11-11T16:00:00Z'
     },
 
     { 

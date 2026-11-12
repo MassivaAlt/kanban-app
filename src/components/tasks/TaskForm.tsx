@@ -9,12 +9,13 @@ type TaskFormProps = {
 }
 
 function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
-
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [priority, setPriority] = useState<TaskPriority>('normal' as TaskPriority)
+  const [priority, setPriority] = useState<TaskPriority>('medium')
   const [category, setCategory] = useState('')
   const [dueDate, setDueDate] = useState('')
+  const [startTime, setStartTime] = useState('')
+  const [endTime, setEndTime] = useState('')
   const [status, setStatus] = useState<TaskStatus>('todo')
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -24,12 +25,18 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
       return
     }
 
+    if (startTime && endTime && endTime <= startTime) {
+      return
+    }
+
     onSubmit({
       title: title.trim(),
       description: description.trim(),
       priority,
       category: category.trim(),
       dueDate: dueDate || undefined,
+      startTime: startTime || undefined,
+      endTime: endTime || undefined,
       status,
     })
   }
@@ -39,14 +46,13 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
       onSubmit={handleSubmit}
       className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
     >
-      <h2 className="mb-5 text-xl font-semibold">
+      <h2 className="mb-5 text-xl font-semibold text-[var(--text)]">
         Nouvelle tâche
       </h2>
 
       <div className="flex flex-col gap-4">
-
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[var(--text)]">
             Titre
           </label>
           <input
@@ -60,7 +66,7 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[var(--text)]">
             Description
           </label>
           <textarea
@@ -73,7 +79,7 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[var(--text)]">
             Priorité
           </label>
           <select
@@ -88,7 +94,7 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[var(--text)]">
             Catégorie
           </label>
           <input
@@ -102,7 +108,7 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[var(--text)]">
             Date limite
           </label>
           <input
@@ -113,8 +119,35 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
           />
         </div>
 
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-2 block text-sm font-medium text-[var(--text)]">
+              Heure de début
+            </label>
+            <input
+              type="time"
+              value={startTime}
+              onChange={(event) => setStartTime(event.target.value)}
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-[var(--text)]"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-[var(--text)]">
+              Heure de fin
+            </label>
+            <input
+              type="time"
+              value={endTime}
+              min={startTime || undefined}
+              onChange={(event) => setEndTime(event.target.value)}
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-[var(--text)]"
+            />
+          </div>
+        </div>
+
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[var(--text)]">
             Statut
           </label>
           <select
@@ -127,7 +160,6 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
             <option value="done">Terminée</option>
           </select>
         </div>
-
       </div>
 
       <div className="mt-6 flex justify-end gap-3">
