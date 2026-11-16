@@ -1,15 +1,18 @@
 
 import { useState } from 'react'
+import { Pencil } from 'lucide-react'
 import type { Task } from '../../types/task'
 import { getTasksForDate } from '../../utils/calendarHelpers'
 
 import DaySchedule from './DaySchedule'
+
 type DayViewProps = {
   currentDate: Date
   tasks: Task[]
+  onEditTask: (task: Task) => void
 }
 
-function DayView({ currentDate, tasks }: DayViewProps) {
+function DayView({ currentDate, tasks, onEditTask }: DayViewProps) {
   const dayTasks = getTasksForDate(tasks, currentDate)
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
@@ -56,6 +59,7 @@ function DayView({ currentDate, tasks }: DayViewProps) {
             <h4 className="font-semibold text-[var(--text)]">
               Tâches de la journée
             </h4>
+
             <DaySchedule tasks={dayTasks} />
 
             {dayTasks.map((task) => (
@@ -85,16 +89,27 @@ function DayView({ currentDate, tasks }: DayViewProps) {
           </div>
 
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <h4 className="mb-4 font-semibold text-[var(--text)]">
-              Détails de la tâche
-            </h4>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h4 className="font-semibold text-[var(--text)]">
+                Détails de la tâche
+              </h4>
+
+              {selectedTask && (
+                <button
+                  type="button"
+                  onClick={() => onEditTask(selectedTask)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)]"
+                >
+                  <Pencil size={16} />
+                  Modifier
+                </button>
+              )}
+            </div>
 
             {selectedTask && (
               <div className="flex flex-col gap-4">
                 <div>
-                  <p className="text-sm text-[var(--text-muted)]">
-                    Titre
-                  </p>
+                  <p className="text-sm text-[var(--text-muted)]">Titre</p>
                   <p className="mt-1 font-medium text-[var(--text)]">
                     {selectedTask.title}
                   </p>
@@ -119,18 +134,14 @@ function DayView({ currentDate, tasks }: DayViewProps) {
                 </div>
 
                 <div>
-                  <p className="text-sm text-[var(--text-muted)]">
-                    Statut
-                  </p>
+                  <p className="text-sm text-[var(--text-muted)]">Statut</p>
                   <p className="mt-1 text-sm text-[var(--text)]">
                     {getStatusLabel(selectedTask.status)}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-sm text-[var(--text-muted)]">
-                    Priorité
-                  </p>
+                  <p className="text-sm text-[var(--text-muted)]">Priorité</p>
                   <p className="mt-1 text-sm text-[var(--text)]">
                     {getPriorityLabel(selectedTask.priority)}
                   </p>

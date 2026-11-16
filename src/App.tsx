@@ -12,15 +12,49 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('')
   const [activeView, setActiveView] = useState<'board' | 'calendar'>('board')
   const [showTaskForm, setShowTaskForm] = useState(false)
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   const { darkMode, toggleTheme } = useTheme()
-  const { tasks, addTask, deleteTask } = useTasks()
+  const { tasks, addTask, updateTask, deleteTask } = useTasks()
 
   function handleAddTask(
     taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
   ) {
     addTask(taskData)
+    closeTaskForm()
+  }
+
+  function handleEditTask(
+    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+  ) {
+    if (!selectedTask) return
+
+    updateTask({
+      ...selectedTask,
+      ...taskData,
+    })
+
+    closeTaskForm()
+  }
+
+  function openEditForm(task: Task) {
+    setSelectedTask(task)
+    setShowTaskForm(true)
+  }
+
+  function closeTaskForm() {
     setShowTaskForm(false)
+    setSelectedTask(null)
+  }
+
+  function handleTaskSubmit(
+    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+  ) {
+    if (selectedTask) {
+      handleEditTask(taskData)
+    } else {
+      handleAddTask(taskData)
+    }
   }
 
   return (
@@ -30,15 +64,20 @@ function App() {
         onToggleTheme={toggleTheme}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        onAddTask={() => setShowTaskForm(true)}
+        onAddTask={() => {
+          setSelectedTask(null)
+          setShowTaskForm(true)
+        }}
         activeView={activeView}
         onViewChange={setActiveView}
       >
         {showTaskForm && (
           <div className="mb-6">
             <TaskForm
-              onSubmit={handleAddTask}
-              onCancel={() => setShowTaskForm(false)}
+              key={selectedTask?.id ?? 'new-task'}
+              initialTask={selectedTask ?? undefined}
+              onSubmit={handleTaskSubmit}
+              onCancel={closeTaskForm}
             />
           </div>
         )}
@@ -48,11 +87,16 @@ function App() {
             tasks={tasks}
             searchTerm={searchTerm}
             onDeleteTask={deleteTask}
+            onEditTask={openEditForm}
           />
         )}
 
         {activeView === 'calendar' && (
-          <CalendarPage tasks={tasks} />
+          <CalendarPage tasks={tasks} 
+          onEditTask={openEditForm}
+          
+          
+          />
         )}
       </MainLayout>
     </div>

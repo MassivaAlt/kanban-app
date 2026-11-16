@@ -1,24 +1,28 @@
 
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import type { Task, TaskPriority, TaskStatus } from '../../types/task'
 import Button from '../ui/Button'
 
 type TaskFormProps = {
   onSubmit: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void
   onCancel: () => void
+  initialTask?: Task
 }
 
-function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [priority, setPriority] = useState<TaskPriority>('medium')
-  const [category, setCategory] = useState('')
-  const [dueDate, setDueDate] = useState('')
-  const [startTime, setStartTime] = useState('')
-  const [endTime, setEndTime] = useState('')
-  const [status, setStatus] = useState<TaskStatus>('todo')
+function TaskForm({ onSubmit, onCancel, initialTask }: TaskFormProps) {
+  const [title, setTitle] = useState(initialTask?.title ?? '')
+  const [description, setDescription] = useState(initialTask?.description ?? '')
+  const [priority, setPriority] = useState<TaskPriority>(
+    initialTask?.priority ?? 'medium',
+  )
+  const [category, setCategory] = useState(initialTask?.category ?? '')
+  const [dueDate, setDueDate] = useState(initialTask?.dueDate ?? '')
+  const [startTime, setStartTime] = useState(initialTask?.startTime ?? '')
+  const [endTime, setEndTime] = useState(initialTask?.endTime ?? '')
+  const [status, setStatus] = useState<TaskStatus>(initialTask?.status ?? 'todo')
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (title.trim() === '' || category.trim() === '') {
@@ -41,13 +45,15 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
     })
   }
 
+  const isEditing = Boolean(initialTask)
+
   return (
     <form
       onSubmit={handleSubmit}
       className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
     >
       <h2 className="mb-5 text-xl font-semibold text-[var(--text)]">
-        Nouvelle tâche
+        {isEditing ? 'Modifier la tâche' : 'Nouvelle tâche'}
       </h2>
 
       <div className="flex flex-col gap-4">
@@ -84,11 +90,13 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
           </label>
           <select
             value={priority}
-            onChange={(event) => setPriority(event.target.value as TaskPriority)}
+            onChange={(event) =>
+              setPriority(event.target.value as TaskPriority)
+            }
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-[var(--text)]"
           >
             <option value="low">Basse</option>
-            <option value="normal">Normale</option>
+            <option value="medium">Moyenne</option>
             <option value="high">Urgente</option>
           </select>
         </div>
@@ -168,7 +176,7 @@ function TaskForm({ onSubmit, onCancel }: TaskFormProps) {
         </Button>
 
         <Button type="submit">
-          Ajouter la tâche
+          {isEditing ? 'Enregistrer les modifications' : 'Ajouter la tâche'}
         </Button>
       </div>
     </form>

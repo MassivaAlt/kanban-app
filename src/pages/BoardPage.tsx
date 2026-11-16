@@ -13,12 +13,14 @@ type BoardPageProps = {
   tasks: Task[]
   searchTerm: string
   onDeleteTask: (id: string) => void
+  onEditTask: (task: Task) => void
 }
 
 function BoardPage({
   tasks,
   searchTerm,
   onDeleteTask,
+  onEditTask,
 }: BoardPageProps) {
   const filteredTasks = filterTasks(tasks, searchTerm)
 
@@ -27,7 +29,7 @@ function BoardPage({
   const upcomingCount = getUpcomingCount(tasks)
 
   function handleEdit(task: Task) {
-    console.log('Tâche à modifier :', task)
+    onEditTask(task)
   }
 
   return (

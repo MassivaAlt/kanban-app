@@ -20,9 +20,10 @@ import {
 } from '../utils/taskHelpers'
 type CalendarPageProps = {
   tasks: Task[]
+  onEditTask: (task: Task) => void
 }
 
-function CalendarPage({ tasks }: CalendarPageProps) {
+function CalendarPage({ tasks, onEditTask }: CalendarPageProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeView, setActiveView] = useState<CalendarView>('month')
 const completedCount = getCompletedCount(tasks)
@@ -142,6 +143,7 @@ const upcomingCount = getUpcomingCount(tasks)
             <DayView
               currentDate={currentDate}
               tasks={tasks}
+              onEditTask={onEditTask}
             />
           )}
         </div>
