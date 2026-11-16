@@ -12,7 +12,12 @@ import WeekView from '../components/calendar/WeekView'
 import DayView from '../components/calendar/DayView'
 
 import { getWeekDays } from '../utils/calendarHelpers'
-
+import BoardSummary from '../components/dashboard/BoardSummary'
+import {
+  getCompletedCount,
+  getOverdueCount,
+  getUpcomingCount,
+} from '../utils/taskHelpers'
 type CalendarPageProps = {
   tasks: Task[]
 }
@@ -20,7 +25,9 @@ type CalendarPageProps = {
 function CalendarPage({ tasks }: CalendarPageProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeView, setActiveView] = useState<CalendarView>('month')
-
+const completedCount = getCompletedCount(tasks)
+const overdueCount = getOverdueCount(tasks)
+const upcomingCount = getUpcomingCount(tasks)
   function getCalendarTitle() {
     if (activeView === 'month') {
       return currentDate.toLocaleDateString('fr-FR', {
@@ -89,7 +96,14 @@ function CalendarPage({ tasks }: CalendarPageProps) {
 
   return (
     <div className="flex flex-col gap-5">
+      <BoardSummary
+  overdueCount={overdueCount}
+  upcomingCount={upcomingCount}
+  completedCount={completedCount}
+  totalCount={tasks.length}
+/>
       <div className="flex flex-wrap items-center justify-between gap-4">
+        
         <CalendarHeader
           title={getCalendarTitle()}
           onPrevious={() => changePeriod(-1)}

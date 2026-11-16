@@ -1,7 +1,6 @@
 
-import BoardSummary from '../components/kanban/BoardSummary'
+import BoardSummary from '../components/dashboard/BoardSummary'
 import KanbanBoard from '../components/kanban/KanbanBoard'
-import TaskForm from '../components/tasks/TaskForm'
 import type { Task } from '../types/task'
 import {
   getCompletedCount,
@@ -13,33 +12,19 @@ import {
 type BoardPageProps = {
   tasks: Task[]
   searchTerm: string
-  showTaskForm: boolean
-  onAddTask: (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void
   onDeleteTask: (id: string) => void
-  onCloseTaskForm: () => void
 }
 
 function BoardPage({
   tasks,
   searchTerm,
-  showTaskForm,
-  onAddTask,
   onDeleteTask,
-  onCloseTaskForm,
 }: BoardPageProps) {
-
   const filteredTasks = filterTasks(tasks, searchTerm)
 
   const completedCount = getCompletedCount(tasks)
   const overdueCount = getOverdueCount(tasks)
   const upcomingCount = getUpcomingCount(tasks)
-
-  function handleAddTask(
-    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
-  ) {
-    onAddTask(taskData)
-    onCloseTaskForm()
-  }
 
   function handleEdit(task: Task) {
     console.log('Tâche à modifier :', task)
@@ -53,15 +38,6 @@ function BoardPage({
         completedCount={completedCount}
         totalCount={tasks.length}
       />
-
-      {showTaskForm && (
-        <div className="mb-6 mt-6">
-          <TaskForm
-            onSubmit={handleAddTask}
-            onCancel={onCloseTaskForm}
-          />
-        </div>
-      )}
 
       <div className="mt-6">
         <KanbanBoard
