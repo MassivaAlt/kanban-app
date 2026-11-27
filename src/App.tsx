@@ -15,7 +15,14 @@ function App() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   const { darkMode, toggleTheme } = useTheme()
-  const { tasks, addTask, updateTask, deleteTask } = useTasks()
+
+  const {
+    tasks,
+    addTask,
+    updateTask,
+    updateTaskStatus,
+    deleteTask,
+  } = useTasks()
 
   function handleAddTask(
     taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
@@ -88,14 +95,14 @@ function App() {
             searchTerm={searchTerm}
             onDeleteTask={deleteTask}
             onEditTask={openEditForm}
+            onStatusChange={updateTaskStatus}
           />
         )}
 
         {activeView === 'calendar' && (
-          <CalendarPage tasks={tasks} 
-          onEditTask={openEditForm}
-          
-          
+          <CalendarPage
+            tasks={tasks}
+            onEditTask={openEditForm}
           />
         )}
       </MainLayout>

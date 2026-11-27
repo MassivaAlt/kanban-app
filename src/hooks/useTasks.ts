@@ -1,12 +1,14 @@
 
 import { useState } from 'react'
-import type { Task } from '../types/task'
+import type { Task, TaskStatus } from '../types/task'
 import { initialTasks } from '../data/initialTasks'
 
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks)
 
-  function addTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) {
+  function addTask(
+    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+  ) {
     const now = new Date().toISOString()
 
     const newTask: Task = {
@@ -29,6 +31,20 @@ export function useTasks() {
     )
   }
 
+  function updateTaskStatus(id: string, status: TaskStatus) {
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              status,
+              updatedAt: new Date().toISOString(),
+            }
+          : task
+      )
+    )
+  }
+
   function deleteTask(id: string) {
     setTasks((currentTasks) =>
       currentTasks.filter((task) => task.id !== id)
@@ -39,6 +55,7 @@ export function useTasks() {
     tasks,
     addTask,
     updateTask,
+    updateTaskStatus,
     deleteTask,
   }
 }

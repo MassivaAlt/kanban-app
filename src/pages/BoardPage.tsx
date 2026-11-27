@@ -1,7 +1,7 @@
 
 import BoardSummary from '../components/dashboard/BoardSummary'
 import KanbanBoard from '../components/kanban/KanbanBoard'
-import type { Task } from '../types/task'
+import type { Task, TaskStatus } from '../types/task'
 import {
   getCompletedCount,
   getOverdueCount,
@@ -14,6 +14,7 @@ type BoardPageProps = {
   searchTerm: string
   onDeleteTask: (id: string) => void
   onEditTask: (task: Task) => void
+  onStatusChange: (id: string, status: TaskStatus) => void
 }
 
 function BoardPage({
@@ -21,16 +22,13 @@ function BoardPage({
   searchTerm,
   onDeleteTask,
   onEditTask,
+  onStatusChange,
 }: BoardPageProps) {
   const filteredTasks = filterTasks(tasks, searchTerm)
 
   const completedCount = getCompletedCount(tasks)
   const overdueCount = getOverdueCount(tasks)
   const upcomingCount = getUpcomingCount(tasks)
-
-  function handleEdit(task: Task) {
-    onEditTask(task)
-  }
 
   return (
     <div>
@@ -44,8 +42,9 @@ function BoardPage({
       <div className="mt-6">
         <KanbanBoard
           tasks={filteredTasks}
-          onEdit={handleEdit}
+          onEdit={onEditTask}
           onDelete={onDeleteTask}
+          onStatusChange={onStatusChange}
         />
       </div>
     </div>

@@ -1,5 +1,6 @@
 
 import { Circle, Clock3, CheckCircle2 } from 'lucide-react'
+import { useDroppable } from '@dnd-kit/core'
 import type { Task, TaskStatus } from '../../types/task'
 import TaskCard from './TaskCard'
 
@@ -16,6 +17,9 @@ function KanbanColumn({
   onEdit,
   onDelete,
 }: KanbanColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: status,
+  })
 
   const statusInfo = {
     todo: {
@@ -36,12 +40,20 @@ function KanbanColumn({
   const StatusIcon = currentStatus.icon
 
   return (
-    <section className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-
+    <section
+      ref={setNodeRef}
+      className={`min-w-0 rounded-2xl border p-4 transition-colors ${
+        isOver
+          ? 'border-[var(--primary)] bg-[var(--surface-hover)]'
+          : 'border-[var(--border)] bg-[var(--surface)]'
+      }`}
+    >
       <div className="flex items-center justify-between">
-
         <div className="flex items-center gap-2">
-          <StatusIcon size={18} className="text-[var(--primary)]" />
+          <StatusIcon
+            size={18}
+            className="text-[var(--primary)]"
+          />
 
           <h2 className="font-semibold text-[var(--text)]">
             {currentStatus.label}
@@ -51,11 +63,9 @@ function KanbanColumn({
         <span className="rounded-full bg-[var(--surface-hover)] px-2.5 py-1 text-xs text-[var(--text-muted)]">
           {tasks.length}
         </span>
-
       </div>
 
-      <div className="mt-4 flex flex-col gap-3">
-
+      <div className="mt-4 flex min-h-32 flex-col gap-3">
         {tasks.length > 0 ? (
           tasks.map((task) => (
             <TaskCard
@@ -70,9 +80,7 @@ function KanbanColumn({
             Aucune tâche
           </p>
         )}
-
       </div>
-
     </section>
   )
 }
