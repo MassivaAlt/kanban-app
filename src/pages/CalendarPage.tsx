@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import type { Task } from '../types/task'
+import type { Task, TaskStatus } from '../types/task'
 
 import CalendarHeader from '../components/calendar/CalendarHeader'
 import CalendarToolbar, {
@@ -18,6 +18,9 @@ import {
   getOverdueCount,
   getUpcomingCount,
 } from '../utils/taskHelpers'
+
+type StatusFilter = 'all' | TaskStatus
+
 type CalendarPageProps = {
   tasks: Task[]
   onEditTask: (task: Task) => void
@@ -26,9 +29,18 @@ type CalendarPageProps = {
 function CalendarPage({ tasks, onEditTask }: CalendarPageProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeView, setActiveView] = useState<CalendarView>('month')
-const completedCount = getCompletedCount(tasks)
-const overdueCount = getOverdueCount(tasks)
-const upcomingCount = getUpcomingCount(tasks)
+  const [selectedStatus, setSelectedStatus] =
+    useState<StatusFilter>('all')
+
+  // Filtrer les tâches selon le statut sélectionné
+  const filteredTasks = tasks.filter((task) => {
+    return selectedStatus === 'all' || task.status === selectedStatus
+  })
+
+  const completedCount = getCompletedCount(tasks)
+  const overdueCount = getOverdueCount(tasks)
+  const upcomingCount = getUpcomingCount(tasks)
+
   function getCalendarTitle() {
     if (activeView === 'month') {
       return currentDate.toLocaleDateString('fr-FR', {
@@ -91,20 +103,20 @@ const upcomingCount = getUpcomingCount(tasks)
   }
 
   function selectDay(date: Date) {
-  setCurrentDate(date)
-  setActiveView('day')
-}
+    setCurrentDate(date)
+    setActiveView('day')
+  }
 
   return (
     <div className="flex flex-col gap-5">
       <BoardSummary
-  overdueCount={overdueCount}
-  upcomingCount={upcomingCount}
-  completedCount={completedCount}
-  totalCount={tasks.length}
-/>
+        overdueCount={overdueCount}
+        upcomingCount={upcomingCount}
+        completedCount={completedCount}
+        totalCount={tasks.length}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-4">
-        
         <CalendarHeader
           title={getCalendarTitle()}
           onPrevious={() => changePeriod(-1)}
@@ -118,6 +130,26 @@ const upcomingCount = getUpcomingCount(tasks)
         />
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="calendar-status-filter" className="text-sm font-medium">
+          Filtrer par statut :
+        </label>
+
+        <select
+          id="calendar-status-filter"
+          value={selectedStatus}
+          onChange={(event) =>
+            setSelectedStatus(event.target.value as StatusFilter)
+          }
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+        >
+          <option value="all">Toutes les tâches</option>
+          <option value="todo">À faire</option>
+          <option value="in-progress">En cours</option>
+          <option value="done">Terminées</option>
+        </select>
+      </div>
+
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <CalendarLegend />
 
@@ -125,7 +157,7 @@ const upcomingCount = getUpcomingCount(tasks)
           {activeView === 'month' && (
             <MonthView
               currentDate={currentDate}
-              tasks={tasks}
+              tasks={filteredTasks}
               onSelectDate={selectDay}
             />
           )}
@@ -133,16 +165,15 @@ const upcomingCount = getUpcomingCount(tasks)
           {activeView === 'week' && (
             <WeekView
               currentDate={currentDate}
-              tasks={tasks}
+              tasks={filteredTasks}
               onSelectDate={selectDay}
-              
             />
           )}
 
           {activeView === 'day' && (
             <DayView
               currentDate={currentDate}
-              tasks={tasks}
+              tasks={filteredTasks}
               onEditTask={onEditTask}
             />
           )}
