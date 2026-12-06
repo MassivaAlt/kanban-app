@@ -20,31 +20,37 @@ function App() {
     tasks,
     isLoading,
     error,
+    actionError,
     addTask,
     updateTask,
     updateTaskStatus,
     deleteTask,
   } = useTasks()
 
-  function handleAddTask(
-    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
-  ) {
-    addTask(taskData)
+async function handleAddTask(
+  taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+) {
+  const success = await addTask(taskData)
+
+  if (success) {
     closeTaskForm()
   }
+}
 
-  function handleEditTask(
-    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
-  ) {
-    if (!selectedTask) return
+async function handleEditTask(
+  taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+) {
+  if (!selectedTask) return
 
-    updateTask({
-      ...selectedTask,
-      ...taskData,
-    })
+  const success = await updateTask({
+    ...selectedTask,
+    ...taskData,
+  })
 
+  if (success) {
     closeTaskForm()
   }
+}
 
   function openEditForm(task: Task) {
     setSelectedTask(task)
@@ -56,15 +62,15 @@ function App() {
     setSelectedTask(null)
   }
 
-  function handleTaskSubmit(
-    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
-  ) {
-    if (selectedTask) {
-      handleEditTask(taskData)
-    } else {
-      handleAddTask(taskData)
-    }
+ async function handleTaskSubmit(
+  taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+) {
+  if (selectedTask) {
+    await handleEditTask(taskData)
+  } else {
+    await handleAddTask(taskData)
   }
+}
 
   return (
     <div className={darkMode ? 'dark' : ''}>
@@ -80,6 +86,17 @@ function App() {
         activeView={activeView}
         onViewChange={setActiveView}
       >
+      {actionError && (
+  <div
+    role="alert"
+    className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-500"
+  >
+    <p className="font-semibold">
+      Une erreur est survenue
+    </p>
+    <p className="mt-1">{actionError}</p>
+  </div>
+)}
         {isLoading ? (
           <div className="flex min-h-64 items-center justify-center">
             <p className="text-sm text-[var(--text-muted)]">

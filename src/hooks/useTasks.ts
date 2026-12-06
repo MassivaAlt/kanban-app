@@ -8,8 +8,9 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
-  // Récupérer les tâches depuis l'API au démarrage
+  // Récupérer les tâches depuis l'API
   useEffect(() => {
     async function fetchTasks() {
       try {
@@ -36,9 +37,13 @@ export function useTasks() {
   }, [])
 
   // Ajouter une tâche
-  async function addTask(
-    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
-  ) {
+  
+async function addTask(
+  taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<boolean> {
+  setActionError(null)
+
+  try {
     const now = new Date().toISOString()
 
     const newTask = {
@@ -62,34 +67,58 @@ export function useTasks() {
     const savedTask: Task = await response.json()
 
     setTasks((currentTasks) => [...currentTasks, savedTask])
+
+    return true
+  } catch (error) {
+    setActionError(
+      error instanceof Error
+        ? error.message
+        : "Une erreur est survenue lors de l'ajout"
+    )
+
+    return false
   }
+}
+
 
   // Modifier une tâche
-  async function updateTask(updatedTask: Task) {
-    const taskToUpdate = {
-      ...updatedTask,
-      updatedAt: new Date().toISOString(),
-    }
+  async function updateTask(updatedTask: Task): Promise<boolean> {
+    setActionError(null)
 
-    const response = await fetch(`${API_URL}/${updatedTask.id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(taskToUpdate),
-    })
+    try {
+      const taskToUpdate = {
+        ...updatedTask,
+        updatedAt: new Date().toISOString(),
+      }
 
-    if (!response.ok) {
-      throw new Error('Impossible de modifier la tâche')
-    }
+      const response = await fetch(`${API_URL}/${updatedTask.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(taskToUpdate),
+      })
 
-    const savedTask: Task = await response.json()
+      if (!response.ok) {
+        throw new Error('Impossible de modifier la tâche')
+      }
 
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === savedTask.id ? savedTask : task
+      const savedTask: Task = await response.json()
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === savedTask.id ? savedTask : task
+        )
       )
-    )
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Une erreur est survenue lors de la modification'
+      )
+      return false
+    }
+    return true
   }
 
   // Modifier le statut d'une tâche (Drag & Drop)
@@ -106,23 +135,34 @@ export function useTasks() {
 
   // Supprimer une tâche
   async function deleteTask(id: string) {
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: 'DELETE',
-    })
+    setActionError(null)
 
-    if (!response.ok) {
-      throw new Error('Impossible de supprimer la tâche')
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        throw new Error('Impossible de supprimer la tâche')
+      }
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== id)
+      )
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Une erreur est survenue lors de la suppression'
+      )
     }
-
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== id)
-    )
   }
 
   return {
     tasks,
     isLoading,
     error,
+    actionError,
     addTask,
     updateTask,
     updateTaskStatus,
