@@ -1,75 +1,77 @@
-# React + TypeScript + Vite
+# Kanban App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application web de gestion et d'organisation des tâches, avec une interface Kanban et un calendrier interactif.
 
-Currently, two official plugins are available:
+## Fonctionnalités
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Création, modification et suppression des tâches.
+- Organisation des tâches par statut : À faire, En cours et Terminées.
+- Gestion des priorités : faible, moyenne et élevée.
+- Planification des tâches avec dates et horaires.
+- Tableau Kanban.
+- Calendrier avec vues jour, semaine et mois.
+- Mode sombre et mode clair.
 
-## React Compiler
+## Technologies
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- TypeScript
+- Tailwind CSS
+- Git
 
-## Expanding the ESLint configuration
+## Installation et lancement
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 1. Cloner le projet
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Depuis GitHub :
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/MassivaAlt/kanban-app.git
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Ou depuis GitLab :
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://gitlab.univ-lille.fr/massiva.aliouat.etu/dfe_2026_massiva_aliouat.git
 ```
+
+**Remarque :** le dépôt GitLab contient également les autres travaux du module DFE. Le projet Kanban se trouve dans le dossier `kanban-app`.
+
+### 2. Accéder au dossier du projet
+
+Depuis GitHub :
+
+```bash
+cd kanban-app
+```
+
+Depuis GitLab :
+
+```bash
+cd dfe_2026_massiva_aliouat/kanban-app
+```
+
+### 3. Installer les dépendances
+
+```bash
+npm install
+```
+
+### 4. Lancement du serveur de développement
+
+Démarrer le serveur local :
+
+```bash
+npm run dev
+```
+
+Une fois le serveur démarré, accéder à l'application depuis le navigateur :
+
+http://localhost:5173/
+
+
+## Auteur
+
+**Massiva Aliouat**
+
+[GitHub – MassivaAlt](https://github.com/MassivaAlt)
