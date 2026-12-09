@@ -1,5 +1,5 @@
-
-import { CalendarDays, Pencil, Trash2, GripVertical } from 'lucide-react'
+import { CalendarDays, Pencil, Trash2, GripVertical, Eye } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useDraggable } from '@dnd-kit/core'
 import type { CSSProperties } from 'react'
 import type { Task } from '../../types/task'
@@ -87,6 +87,14 @@ function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
         </button>
 
         <div className="flex gap-2">
+                <Link
+  to={`/task/${task.id}`}
+  className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--primary)]"
+  aria-label="Voir les détails de la tâche"
+  title="Voir les détails"
+>
+  <Eye size={16} />
+</Link>
           <button
             type="button"
             onClick={() => onEdit(task)}
